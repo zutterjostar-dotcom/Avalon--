@@ -21,7 +21,7 @@ function newTeam(r) {
 }
 function deal(r) {
   const n = r.players.length, evil = ['assassin', ...['morgana','mordred','oberon'].filter(x=>r.opts[x])];
-  if (evil.length > EVIL[n]) return `ผู้เล่น ${n} คน มีคนร้ายได้ ${EVIL[n]} คน (รวมนักฆ่า) กรุณาปิดบางบทบาท`;
+  if (evil.length > EVIL[n]) return `ผู้เล่น ${n} คน มีองค์กรเงาได้ ${EVIL[n]} คน (รวมมือสังหาร) กรุณาปิดบางบทบาท`;
   while (evil.length < EVIL[n]) evil.push('minion');
   const good = ['merlin', ...(r.opts.percival ? ['percival'] : [])];
   while (good.length < n - EVIL[n]) good.push('servant');
@@ -31,9 +31,9 @@ function deal(r) {
 }
 function knows(r, me) {
   const names = f => r.players.filter(p => p !== me && f(p)).map(p => p.name);
-  if (me.role === 'merlin') return {label:'คนร้ายที่คุณมองเห็น', names:names(p=>isEvil(p)&&p.role!=='mordred')};
-  if (me.role === 'percival') return {label:'เมอร์ลิน หรือ มอร์กานา', names:names(p=>['merlin','morgana'].includes(p.role))};
-  if (isEvil(me) && me.role !== 'oberon') return {label:'พวกพ้องคนร้าย', names:names(p=>isEvil(p)&&p.role!=='oberon')};
+  if (me.role === 'merlin') return {label:'องค์กรเงาที่คุณมองเห็น', names:names(p=>isEvil(p)&&p.role!=='mordred')};
+  if (me.role === 'percival') return {label:'ผู้บงการข่าว หรือ สายลับสองหน้า', names:names(p=>['merlin','morgana'].includes(p.role))};
+  if (isEvil(me) && me.role !== 'oberon') return {label:'พวกพ้ององค์กรเงา', names:names(p=>isEvil(p)&&p.role!=='oberon')};
   return null;
 }
 // แต่ละคนได้รับเฉพาะข้อมูลที่ตัวเองมีสิทธิ์เห็น
@@ -83,7 +83,7 @@ function hostAct(r, type, d) {
     } else if (r.phase === 'questResult') {
       const wins = r.results.filter(x=>x.ok).length;
       if (wins >= 3) r.phase = 'assassin';
-      else if (r.results.length - wins >= 3) finish(r,'evil','ภารกิจล้มเหลวครบ 3 ครั้ง');
+      else if (r.results.length - wins >= 3) finish(r,'evil','ปฏิบัติการล้มเหลวครบ 3 ครั้ง');
       else { r.quest++; newTeam(r); }
     }
   }
@@ -112,7 +112,7 @@ function playerAct(r, p, type, d) {
     }
   }
   if (type === 'card' && r.phase === 'quest' && r.team.includes(i) && !(i in r.cards)) {
-    r.cards[i] = isEvil(p) ? !!d : true; // ฝ่ายคนดีถูกบังคับเป็นสำเร็จเสมอ
+    r.cards[i] = isEvil(p) ? !!d : true; // ฝ่ายหน่วยข่าวกรองถูกบังคับเป็นสำเร็จเสมอ
     if (Object.keys(r.cards).length === r.team.length) {
       r.phase = 'countdown'; r.until = Date.now() + 10000;
       r.timer = setTimeout(() => reveal(r), 10000);
@@ -121,7 +121,7 @@ function playerAct(r, p, type, d) {
   if (type === 'kill' && r.phase === 'assassin' && p.role === 'assassin' && r.players[d] && d !== i) {
     r.target = r.players[d].name;
     const hit = r.players[d].role === 'merlin';
-    finish(r, hit?'evil':'good', hit ? 'นักฆ่าชี้ตัวเมอร์ลินถูก' : 'นักฆ่าชี้ตัวเมอร์ลินผิด');
+    finish(r, hit?'evil':'good', hit ? 'มือสังหารชี้ตัวผู้บงการข่าวถูก' : 'มือสังหารชี้ตัวผู้บงการข่าวผิด');
   }
 }
 
